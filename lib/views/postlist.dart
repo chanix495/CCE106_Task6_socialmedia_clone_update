@@ -14,8 +14,23 @@ class Postlist extends StatefulWidget {
 class _PostlistState extends State<Postlist> {
   var nametxtStyle = const TextStyle(fontSize: 16, fontWeight: FontWeight.bold);
 
-  gotoPage(BuildContext context, dynamic page) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (context) => page));
+  Future<void> gotoPage(BuildContext context, Userpost post) async {
+    final updatedPost = await Navigator.push<Userpost>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ProfileView(userPost: post),
+      ),
+    );
+
+    if (updatedPost != null) {
+      // Update the post in the list if it was modified
+      final index = widget.userdata.userList.indexWhere((p) => p == post);
+      if (index != -1) {
+        setState(() {
+          widget.userdata.userList[index] = updatedPost;
+        });
+      }
+    }
   }
 
   Widget buttons(Userpost userPost) => Row(
@@ -102,37 +117,35 @@ class _PostlistState extends State<Postlist> {
     ],
   );
 
-  Widget showPost(Userpost userPost) => Column(
-    children: [
-      postHeader(userPost),
-      Container(
-        margin: const EdgeInsets.all(8),
-        child: Row(children: [Text(userPost.postcontent, style: nametxtStyle,)],),
-      ),
-      postImage(userPost),
-      postCount(userPost),
-      const Divider(),
-      buttons(userPost),
-      SizedBox(height: 10, child: Container(color: Colors.grey)),
-      const SizedBox(height: 15),
-    ],
+  Widget showPost(Userpost userPost) => InkWell(
+    onTap: () => gotoPage(context, userPost),
+    child: Column(
+      children: [
+        postHeader(userPost),
+        Container(
+          margin: const EdgeInsets.all(8),
+          child: Row(children: [Text(userPost.postcontent, style: nametxtStyle,)],),
+        ),
+        postImage(userPost),
+        postCount(userPost),
+        const Divider(),
+        buttons(userPost),
+        SizedBox(height: 10, child: Container(color: Colors.grey)),
+        const SizedBox(height: 15),
+      ],
+    ),
   );
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.vertical,
-      child: ListView(
-        shrinkWrap: true,
-        children : widget.userdata.userList.map((userPost) {
-          return InkWell(
-            onTap: () {
-              gotoPage(context, ProfileView(userPost: userPost));
-            },
-            child: showPost(userPost),
-          );
-        }).toList(),
-      ),
+    return ListView.builder(
+      physics: const ClampingScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: widget.userdata.userList.length,
+      itemBuilder: (context, index) {
+        final userPost = widget.userdata.userList[index];
+        return showPost(userPost);
+      },
     );
   }
 }

@@ -31,20 +31,22 @@ class _SocialmediaState extends State<Socialmedia> {
           icon: Icon(Icons.arrow_back),
         ),
       ),
-      body: ListView(
-        shrinkWrap: true,
-        children: [
-          Mainheader(userdata: userdata),
-          Infoheader(userdata: userdata),
-          Friendlist(userdata: userdata),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.only(left: 8.0),
-            child: Row(children: [Text('Posts', style: followTxtStyle)]),
-          ),
-          const SizedBox(height: 20),
-          Postlist(userdata: userdata),
-        ],
+      body: SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: Column(
+          children: [
+            Mainheader(userdata: userdata),
+            Infoheader(userdata: userdata),
+            Friendlist(userdata: userdata),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.only(left: 8.0),
+              child: Row(children: [Text('Posts', style: followTxtStyle)]),
+            ),
+            const SizedBox(height: 20),
+            Postlist(userdata: userdata),
+          ],
+        ),
       ),
     );
   }

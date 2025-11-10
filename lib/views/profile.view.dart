@@ -2,13 +2,53 @@ import 'package:flutter/material.dart';
 import 'package:socialmedia_clone/models/usercomment.dart';
 import 'package:socialmedia_clone/models/userdata.dart';
 import 'package:socialmedia_clone/models/userpost.dart';
+import 'package:socialmedia_clone/widgets/comment_dialog.dart';
 
-// ignore: must_be_immutable
-class ProfileView extends StatelessWidget {
-  ProfileView({super.key, required this.userPost});
-
+class ProfileView extends StatefulWidget {
   final Userpost userPost;
+  
+  const ProfileView({super.key, required this.userPost});
+
+  @override
+  _ProfileViewState createState() => _ProfileViewState();
+}
+
+class _ProfileViewState extends State<ProfileView> {
+  late Userpost _userPost;
   final Userdata userData = Userdata();
+  final TextEditingController _commentController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Create a copy of the post to avoid modifying the original
+    _userPost = Userpost(
+      userimg: widget.userPost.userimg,
+      username: widget.userPost.username,
+      time: widget.userPost.time,
+      postcontent: widget.userPost.postcontent,
+      postimg: widget.userPost.postimg,
+      numcomments: widget.userPost.comments.length.toString(),
+      numshare: widget.userPost.numshare,
+      isLiked: widget.userPost.isLiked,
+      comments: List.from(widget.userPost.comments),
+    );
+  }
+
+  void _showCommentDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => CommentDialog(
+        currentUserImg: userData.MyUserAccount.img,
+        currentUserName: userData.MyUserAccount.name,
+        onCommentAdded: (comment) {
+          setState(() {
+            _userPost.addComment(comment);
+          });
+        },
+      ),
+    );
+  }
 
   var nametxtStyle = const TextStyle(fontSize: 18, fontWeight: FontWeight.bold);
   var boldtxtStyle = const TextStyle(fontWeight: FontWeight.bold);
@@ -19,15 +59,34 @@ class ProfileView extends StatelessWidget {
   );
 
   Widget commentBtn (Usercomment userComment) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    padding: const EdgeInsets.only(left: 12, top: 2, bottom: 4),
     child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        Text(userComment.commenterTime),
-        const SizedBox(width: 15),
-        const Text('Like'),
-        const SizedBox(width: 15),
-        const Text('Reply')
+        const Text(
+          'Like',
+          style: TextStyle(
+            color: Color(0xFF65676B),
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(width: 12),
+        const Text(
+          'Reply',
+          style: TextStyle(
+            color: Color(0xFF65676B),
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text(
+          userComment.commenterTime,
+          style: const TextStyle(
+            color: Color(0xFF65676B),
+            fontSize: 12,
+          ),
+        ),
       ],
     ),
   );
@@ -47,67 +106,101 @@ class ProfileView extends StatelessWidget {
   );
 
 
-  Widget commentSpace (Usercomment userComment) => Container(
-    decoration: const BoxDecoration(
-      color: Color.fromARGB(35, 158, 158, 158), 
-      borderRadius: BorderRadius.all(Radius.circular(20)),
+  Widget commentSpace (Usercomment userComment) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        userComment.commenterName,
+        style: const TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+          color: Colors.black87,
+        ),
       ),
-      child: commentDesc(userComment),
-    );
-
-
-  Widget commenterPic (Usercomment userComment) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10),
-    child: CircleAvatar(
-      backgroundImage: AssetImage(userComment.commenterImg),
-      radius: 20
-    ),  
+      const SizedBox(width: 6),
+      Text(
+        userComment.commenterTime,
+        style: const TextStyle(
+          color: Colors.grey,
+          fontSize: 11,
+        ),
+      ),
+    ],
   );
 
 
-  Widget usercommenterLine (Userpost userPost, Usercomment userComment) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisAlignment: MainAxisAlignment.start,
-    children: [
-      commenterPic(userComment),
-      Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [commentSpace(userComment), commentBtn(userComment)],
-      )
-    ],    
+  Widget commenterPic(Usercomment userComment) => CircleAvatar(
+    backgroundImage: AssetImage(userComment.commenterImg),
+    radius: 14,
+  );
+
+
+  Widget usercommenterLine(Usercomment userComment) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        commenterPic(userComment),
+        const SizedBox(width: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0F2F5),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  commentSpace(userComment),
+                  const SizedBox(height: 2),
+                  Text(
+                    userComment.commenterContent,
+                    style: const TextStyle(fontSize: 14, color: Colors.black),
+                  ),
+                ],
+              ),
+            ),
+            commentBtn(userComment),
+          ],
+        ),
+      ],
+    ),
   );
 
   
-Widget userpostdetails (Usercomment userComment) => Column(
+Widget userpostdetails(Usercomment userComment) => Column(
   mainAxisAlignment: MainAxisAlignment.start,
   children: [
-    const SizedBox(height: 15),
-    usercommenterLine(userPost, userComment)
+    const SizedBox(height: 8),
+    usercommenterLine(userComment),
+    const SizedBox(height: 8),
   ],
 );
 
 Widget commenters(Userpost userPost) => Column(
   mainAxisAlignment: MainAxisAlignment.start,
+  crossAxisAlignment: CrossAxisAlignment.start,
   children: [
     const Divider(color: Colors.grey),
-    Padding(padding: const EdgeInsets.symmetric(horizontal: 10),
-    child: Row(children: [Text(userPost.numshare, style: boldtxtStyle)],),
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(
+        children: [
+          Text('${userPost.comments.length} comments', style: boldtxtStyle1),
+          const Icon(Icons.arrow_drop_down),
+        ],
+      ),
     ),
-    const SizedBox(height: 15),
-    Padding(padding: const EdgeInsets.symmetric(horizontal: 10),
-    child: Row(
-      children: [
-       Text('All comments', style: boldtxtStyle1),
-       const Icon(Icons.arrow_drop_down),
-      ],
-    ),
-   ),
-],
+    const SizedBox(height: 8),
+  ],
 );
 
 
-Widget buttons(Userpost userPost) => Column(
+Widget buttons() => Column(
   mainAxisAlignment: MainAxisAlignment.start,
   children: [
     Divider(
@@ -119,17 +212,21 @@ Widget buttons(Userpost userPost) => Column(
       children: [
         TextButton.icon( 
           style: TextButton.styleFrom(
-            foregroundColor: userPost.isLiked ? Colors.grey : Colors.blue,
+            foregroundColor: _userPost.isLiked ? Colors.blue : Colors.grey,
           ),
-          onPressed: () {},
-          icon: const Icon(Icons.thumb_up, size: 20),
+          onPressed: () {
+            setState(() {
+              _userPost.isLiked = !_userPost.isLiked;
+            });
+          },
+          icon: Icon(Icons.thumb_up, size: 20),
           label: const Text('Like'),
         ),
 
         TextButton.icon( 
           style: TextButton.styleFrom(
             foregroundColor: Colors.grey),
-          onPressed: () {},
+          onPressed: _showCommentDialog,
           icon: const Icon(Icons.chat_bubble, size: 20),
           label: const Text('Comment'),
         ),
@@ -205,24 +302,97 @@ Widget postimage(Userpost userPost) => Padding(
         bottomOpacity: 0.0,
         elevation: 0.0,
         leading: IconButton(
-          onPressed:() {
-            Navigator.pop(context);
+          onPressed: () {
+            Navigator.pop(context, _userPost);
           },
           icon: const Icon(Icons.arrow_back, color: Colors.grey),
         ),
       ),
-      body: ListView(
-        shrinkWrap: true,
+      body: Column(
         children: [
-          userLine(userPost),
-          postimage(userPost),
-          buttons(userPost),
-          commenters(userPost),
-          ListView(
-            shrinkWrap: true,
-            children: userData.commentList
-                .map((userComment) => userpostdetails(userComment))
-                .toList(),
+          Expanded(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                userLine(_userPost),
+                postimage(_userPost),
+                buttons(),
+                commenters(_userPost),
+                if (_userPost.comments.isNotEmpty) ..._userPost.comments.map((comment) => userpostdetails(comment)).toList()
+                else
+                  const Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: Text('No comments yet. Be the first to comment!',
+                      style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          // Comment input field
+          Container(
+            padding: const EdgeInsets.all(8.0),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.3),
+                  spreadRadius: 1,
+                  blurRadius: 2,
+                  offset: const Offset(0, -1),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _commentController,
+                    decoration: InputDecoration(
+                      hintText: 'Write a comment...',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20.0),
+                        borderSide: BorderSide.none,
+                      ),
+                      filled: true,
+                      fillColor: Colors.grey[200],
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
+                    ),
+                    onSubmitted: (value) {
+                      if (value.trim().isNotEmpty) {
+                        final newComment = Usercomment(
+                          commenterImg: userData.MyUserAccount.img,
+                          commenterName: userData.MyUserAccount.name,
+                          commenterTime: 'Just now',
+                          commenterContent: value.trim(),
+                        );
+                        setState(() {
+                          _userPost.addComment(newComment);
+                          _commentController.clear();
+                        });
+                      }
+                    },
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.send, color: Colors.blue),
+                  onPressed: () {
+                    if (_commentController.text.trim().isNotEmpty) {
+                      final newComment = Usercomment(
+                        commenterImg: userData.MyUserAccount.img,
+                        commenterName: userData.MyUserAccount.name,
+                        commenterTime: 'Just now',
+                        commenterContent: _commentController.text.trim(),
+                      );
+                      setState(() {
+                        _userPost.addComment(newComment);
+                        _commentController.clear();
+                      });
+                    }
+                  },
+                ),
+              ],
+            ),
           ),
         ],
       ),
