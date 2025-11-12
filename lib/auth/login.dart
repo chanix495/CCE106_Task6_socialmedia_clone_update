@@ -50,12 +50,12 @@ class _LoginFormState extends State<LoginForm> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Image.asset('assets/logo.jpg',
+                  Image.asset('assets/logo.png',
                       height: 48,
                       width: 48
                   ),
                   const SizedBox(width: 12),
-                  Text("Fesbowk", style: txtstyle)
+                  Text("Instagram", style: txtstyle)
                 ],
               ),
               SizedBox(height: 15),
